@@ -38,7 +38,14 @@
       justify-content: center;
       align-items: center;
       z-index: 99999;
-      transition: opacity 0.7s ease, visibility 0.7s ease;
+      opacity: 1;
+      visibility: visible;
+      transition: opacity 0.6s ease, visibility 0.6s ease;
+    }
+    #splash-screen.splash-hide {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
     }
     .splash-content { text-align: center; }
     .splash-title {
@@ -50,7 +57,7 @@
       background: linear-gradient(135deg, #ffffff 30%, #60a5fa 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      animation: zoomInText 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      animation: zoomInText 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
     .splash-title span { color: var(--accent); -webkit-text-fill-color: var(--accent); }
     
@@ -62,7 +69,7 @@
       text-transform: uppercase;
       opacity: 0;
       transform: translateY(15px);
-      animation: slideUpCredit 0.8s ease 0.5s forwards;
+      animation: slideUpCredit 0.7s ease 0.4s forwards;
       text-shadow: 0 0 20px rgba(245, 158, 11, 0.4);
     }
 
@@ -398,15 +405,28 @@
 
   <!-- JavaScript for Splash Screen Animation & Form -->
   <script>
-    window.addEventListener('load', function() {
-      setTimeout(function() {
+    (function() {
+      let splashDismissed = false;
+      function hideSplash() {
+        if (splashDismissed) return;
+        splashDismissed = true;
         const splash = document.getElementById('splash-screen');
-        splash.style.opacity = '0';
+        if (!splash) return;
+        splash.classList.add('splash-hide');
         setTimeout(function() {
           splash.style.display = 'none';
-        }, 700);
-      }, 1500);
-    });
+        }, 650);
+      }
+
+      document.addEventListener('DOMContentLoaded', function() {
+        setTimeout(hideSplash, 1400);
+      });
+      window.addEventListener('load', function() {
+        setTimeout(hideSplash, 1400);
+      });
+      // Safety fallback so it never stays stuck even if assets hang
+      setTimeout(hideSplash, 3000);
+    })();
 
     const form = document.getElementById('admissionForm');
     const statusDiv = document.getElementById('formStatus');
@@ -417,20 +437,4 @@
       submitBtn.innerText = 'Submitting...';
       submitBtn.disabled = true;
 
-      const formData = new FormData(form);
-      const object = Object.fromEntries(formData);
-      const json = JSON.stringify(object);
-
-      fetch('https://api.web3forms.com/submit', {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-            'Accept': 'application/json'
-        },
-        body: json
-      })
-      .then(async (response) => {
-        let res = await response.json();
-        if (response.status == 200) {
-            statusDiv.style.display = 'block';
-            statusDiv.style.background = 'rgba(16, 185, 129, 0.15)'
+     
